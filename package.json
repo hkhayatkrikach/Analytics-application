@@ -1,0 +1,11 @@
+{
+  "name": "paraty-analytics-monorepo",
+  "private": true,
+  "workspaces": ["packages/backend", "packages/frontend"],
+  "scripts": {
+    "postinstall": "npm --prefix packages/backend install && npm --prefix packages/frontend install",
+    "dev": "npm --prefix packages/frontend run dev",
+    "build": "npm --prefix packages/frontend run build",
+    "start": "npm --prefix packages/frontend run start"
+  }
+}

@@ -1,0 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@500;700&display=swap');
+
+:root {
+  --rb-bg: #0a0a0a;
+  --rb-card: #111;
+  --rb-border: #1f1f1f;
+  --rb-accent: #ff4d00;
+  --rb-text: #f4f4f4;
+  --rb-sub: #9a9a9a;
+  --rb-warning: #f7c948;
+  --rb-error: #ff5252;
+  --rb-gradient: linear-gradient(135deg, rgba(255, 77, 0, 0.18), rgba(255, 255, 255, 0));
+  --rb-blur: blur(22px);
+}

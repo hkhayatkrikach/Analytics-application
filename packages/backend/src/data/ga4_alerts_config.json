@@ -1,0 +1,26 @@
+[
+  {
+    "hotelGroup": "NAU",
+    "alertEnabled": true,
+    "alertType": "Anomalía detectada",
+    "recipientEmail": "adwords@paraty.test",
+    "frequency": "Semanal",
+    "comments": ""
+  },
+  {
+    "hotelGroup": "HOTANSA / NEXTA",
+    "alertEnabled": true,
+    "alertType": "Caída significativa",
+    "recipientEmail": "analytics@paraty.test",
+    "frequency": "Semanal",
+    "comments": "Revisar conversiones y tracking"
+  },
+  {
+    "hotelGroup": "Oasis Cancún",
+    "alertEnabled": true,
+    "alertType": "Spike not set",
+    "recipientEmail": "data@paraty.test",
+    "frequency": "Diaria",
+    "comments": "Monitorizar etiquetado"
+  }
+]

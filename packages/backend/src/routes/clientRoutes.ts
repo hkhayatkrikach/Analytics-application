@@ -1,20 +1,39 @@
 import { Router } from 'express';
 import { clientService } from '../services/clientService';
 import { integrationService } from '../services/integrationService';
+import { store } from '../repositories/inMemoryStore';
 import { requireAuth, AuthRequest } from './middleware';
 
 export const clientRoutes = Router();
 
-clientRoutes.use(requireAuth);
-
-clientRoutes.get('/', (_req, res) => {
-  res.json(clientService.list());
+// Public listing for Premium/Gold customers with optional category filter
+clientRoutes.get('/', (req, res) => {
+  const { category } = req.query;
+  const clients = clientService.list(typeof category === 'string' ? category : undefined);
+  res.json(clients);
 });
 
+// Public detail endpoint exposing alert config mapping
+clientRoutes.get('/:id', (req, res) => {
+  const { id } = req.params;
+  const client = clientService.list().find((c) => c.id === id);
+  if (!client) {
+    res.status(404).json({ message: 'Client not found' });
+    return;
+  }
+  const alertConfig = store.clientAlertConfigs.filter(
+    (cfg) => cfg.hotelGroupName.toLowerCase() === client.hotelName.toLowerCase(),
+  );
+  res.json({ ...client, alertConfig });
+});
+
+// Authenticated routes for managing clients/integrations
+clientRoutes.use(requireAuth);
+
 clientRoutes.post('/', (req: AuthRequest, res) => {
-  const { name, domain } = req.body;
+  const { hotelName, webUrl, category } = req.body;
   try {
-    const client = clientService.create(name, domain);
+    const client = clientService.create(hotelName, webUrl, category);
     if (req.user) {
       clientService.attachUser(req.user.userId, client.id);
     }
@@ -26,9 +45,18 @@ clientRoutes.post('/', (req: AuthRequest, res) => {
 
 clientRoutes.put('/:id', (req, res) => {
   const { id } = req.params;
-  const { name, domain } = req.body;
+  const { hotelName, webUrl, category, hasClarity, hasSeoChecklist, hasAnalyticsReview, hasAlertsConfigured } =
+    req.body;
   try {
-    const client = clientService.update(id, { name, domain });
+    const client = clientService.update(id, {
+      hotelName,
+      webUrl,
+      category,
+      hasClarity,
+      hasSeoChecklist,
+      hasAnalyticsReview,
+      hasAlertsConfigured,
+    });
     res.json(client);
   } catch (error) {
     res.status(404).json({ message: (error as Error).message });

@@ -1,13 +1,13 @@
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 
 interface MenuOverlayProps {
   open: boolean;
   onClose: () => void;
+  navItems: { href: string; label: string; description?: string }[];
 }
 
-const menuItems = ['Dashboard', 'Integraciones', 'Alertas', 'Equipo'];
-
-export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
+export default function MenuOverlay({ open, onClose, navItems }: MenuOverlayProps) {
   return (
     <AnimatePresence>
       {open && (
@@ -30,12 +30,13 @@ export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
                 ×
               </button>
             </div>
-            <ul>
-              {menuItems.map((item) => (
-                <li key={item}>
-                  <a href="#" onClick={onClose}>
-                    {item}
-                  </a>
+            <ul className="rb-menu__grid">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} onClick={onClose}>
+                    <span>{item.label}</span>
+                    <small>{item.description ?? 'Explora la sección'}</small>
+                  </Link>
                 </li>
               ))}
             </ul>

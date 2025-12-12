@@ -1,22 +1,71 @@
 import { v4 as uuid } from 'uuid';
-import { Client } from '../models/entities';
+import { Client, ClientCategory } from '../models/entities';
 import { store } from '../repositories/inMemoryStore';
 
+const ALLOWED_CATEGORIES: ClientCategory[] = ['Premium', 'Gold'];
+
+const filterByCategory = (category?: string) => {
+  if (!category) return store.clients.filter((c) => ALLOWED_CATEGORIES.includes(c.category));
+  const normalized = category.trim().toLowerCase();
+  return store.clients.filter(
+    (c) => ALLOWED_CATEGORIES.includes(c.category) && c.category.toLowerCase() === normalized,
+  );
+};
+
 export const clientService = {
-  list: (): Client[] => store.clients,
-  create: (name: string, domain: string): Client => {
+  list: (category?: string): Client[] => filterByCategory(category),
+  create: (hotelName: string, webUrl: string, category: ClientCategory = 'Other'): Client => {
     const now = new Date();
-    const client: Client = { id: uuid(), name, domain, createdAt: now, updatedAt: now };
+    const client: Client = {
+      id: uuid(),
+      hotelName,
+      category,
+      webAndMotor: false,
+      onlyMotor: false,
+      hotelAndFlight: false,
+      hasUserSource: false,
+      hasCoMoV2: false,
+      hasClarity: false,
+      hasSeoChecklist: false,
+      hasAnalyticsReview: false,
+      validationNotes: '',
+      webUrl,
+      hasAlertsConfigured: false,
+      ga4PropertyId: null,
+      gscSiteUrl: null,
+      clarityProjectId: null,
+      createdAt: now,
+      updatedAt: now,
+    };
     store.clients.push(client);
     return client;
   },
-  update: (id: string, payload: Partial<Pick<Client, 'name' | 'domain'>>): Client => {
+  update: (
+    id: string,
+    payload: Partial<
+      Pick<
+        Client,
+        | 'hotelName'
+        | 'webUrl'
+        | 'category'
+        | 'hasClarity'
+        | 'hasSeoChecklist'
+        | 'hasAnalyticsReview'
+        | 'hasAlertsConfigured'
+      >
+    >,
+  ): Client => {
     const client = store.clients.find((c) => c.id === id);
     if (!client) {
       throw new Error('Client not found');
     }
-    if (payload.name) client.name = payload.name;
-    if (payload.domain) client.domain = payload.domain;
+    if (payload.hotelName) client.hotelName = payload.hotelName;
+    if (payload.webUrl) client.webUrl = payload.webUrl;
+    if (payload.category) client.category = payload.category;
+    if (typeof payload.hasClarity === 'boolean') client.hasClarity = payload.hasClarity;
+    if (typeof payload.hasSeoChecklist === 'boolean') client.hasSeoChecklist = payload.hasSeoChecklist;
+    if (typeof payload.hasAnalyticsReview === 'boolean') client.hasAnalyticsReview = payload.hasAnalyticsReview;
+    if (typeof payload.hasAlertsConfigured === 'boolean') client.hasAlertsConfigured = payload.hasAlertsConfigured;
     client.updatedAt = new Date();
     return client;
   },

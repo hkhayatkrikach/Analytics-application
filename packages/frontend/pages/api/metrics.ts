@@ -121,7 +121,18 @@ export default function handler(req: NextApiRequest, res: NextApiResponse<Metric
 
   const currentPeriod = generateMetrics(hotelId as string, days, `${currentSeed}-current`);
   const previousPeriod = generateMetrics(hotelId as string, days, `${currentSeed}-previous`);
-  const alerts = buildAlerts(currentPeriod, previousPeriod, days);
+  const alerts = buildAlerts(currentPeriod, previousPeriod);
+
+  const computeDelta = (current: number, previous: number) => {
+    if (previous === 0) return 0;
+    return Number(((current / previous) - 1).toFixed(3));
+  };
+
+  const deltas = {
+    sessions: computeDelta(currentPeriod.totals.sessions, previousPeriod.totals.sessions),
+    bookings: computeDelta(currentPeriod.totals.bookings, previousPeriod.totals.bookings),
+    revenue: computeDelta(currentPeriod.totals.revenue, previousPeriod.totals.revenue),
+  };
 
   const dateRange = {
     start: currentPeriod.metrics[0]?.date ?? '',
@@ -135,6 +146,9 @@ export default function handler(req: NextApiRequest, res: NextApiResponse<Metric
     dateRange,
     metrics: currentPeriod.metrics,
     totals: currentPeriod.totals,
+    previousTotals: previousPeriod.totals,
+    deltas,
+    averageNotSetShare: currentPeriod.averageNotSetShare,
     alerts,
     seed: currentSeed,
   };

@@ -19,15 +19,17 @@ La app estará disponible en `http://localhost:3000` (puerto por defecto de Next
     - `hotelId` (opcional, por defecto `oasis_cancun`): admite `oasis_cancun`, `oasis_tenerife`, `oasis_malaga`.
     - `range`: `7d` o `30d`.
     - `seed` (opcional): genera datos deterministas distintos para modo demo.
-  - Respuesta: datos mock con métricas diarias, totales, alertas calculadas y seed usada.
+  - Respuesta: datos mock con métricas diarias, totales, comparación con periodo anterior (`deltas`, `previousTotals`), `averageNotSetShare`, alertas calculadas y seed usada.
 
 ## Qué incluye
 - Hero fullscreen con video y estética premium inspirada en Ray-Ban.
-- Header flotante y menú overlay animado (Framer Motion).
-- Selectores elegantes de hotel y rango, persistencia de hotel en `localStorage`.
-- KPI cards, gráficos Recharts (sesiones, bookings, revenue) y tabla de detalle.
-- Alertas simuladas según reglas de tracking/caídas de bookings/not set.
-- Botón "Refrescar datos demo" que cambia el seed para regenerar métricas.
+- Header flotante y menú overlay animado (Framer Motion) con rutas reales.
+- Navegación y vistas premium: Overview, GA4, Search Console, Clarity, Alertas y Configuración.
+- Selectores elegantes de hotel/rango con persistencia en `localStorage` + preferencias de cliente configurables.
+- KPI cards con deltas vs periodo anterior, gráficos Recharts (sesiones, bookings, revenue) y tabla de detalle.
+- Alertas simuladas según reglas de tracking/caídas de bookings/not set, timeline de incidentes.
+- Botón "Refrescar datos demo" que cambia el seed para regenerar métricas (modo demo reseedable).
+- Animaciones suaves, skeleton loaders y grid responsive con estilo de agencia.
 
 ## Dependencias clave
 - `next`, `react`, `typescript`

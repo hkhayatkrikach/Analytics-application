@@ -8,10 +8,26 @@ export interface User {
   createdAt: Date;
 }
 
+export type ClientCategory = 'Premium' | 'Gold' | 'Silver' | 'Other';
+
 export interface Client {
   id: string;
-  name: string;
-  domain: string;
+  hotelName: string;
+  category: ClientCategory;
+  webAndMotor: boolean;
+  onlyMotor: boolean;
+  hotelAndFlight: boolean;
+  hasUserSource: boolean;
+  hasCoMoV2: boolean;
+  hasClarity: boolean;
+  hasSeoChecklist: boolean;
+  hasAnalyticsReview: boolean;
+  validationNotes: string;
+  webUrl: string;
+  hasAlertsConfigured: boolean;
+  ga4PropertyId?: string | null;
+  gscSiteUrl?: string | null;
+  clarityProjectId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -64,4 +80,15 @@ export interface Alert {
   message: string;
   detectedAt: Date;
   resolved: boolean;
+}
+
+// Rows coming from the "AVISOS GA4" sheet
+export interface ClientAlertConfig {
+  id: string;
+  hotelGroupName: string;
+  alertEnabled: boolean;
+  alertType: string;
+  recipientEmail: string;
+  frequency: string;
+  comments?: string | null;
 }

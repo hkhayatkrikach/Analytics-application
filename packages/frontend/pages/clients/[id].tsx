@@ -1,100 +1,110 @@
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import {
-  Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer,
-} from 'recharts';
-import { Nav } from '../../components/Nav';
-import { api } from '../../lib/api';
-import { Alert, ClarityMetric, Ga4Metric, GscMetric } from '../../types';
+import Layout from '../../components/Layout';
+import SectionIntro from '../../components/SectionIntro';
+import { fetchClientDetail } from '../../lib/clientApi';
+import { Client } from '../../types';
+
+const FlagRow = ({ label, value }: { label: string; value: boolean }) => (
+  <div className="rb-flag-row">
+    <span>{label}</span>
+    <span className={`rb-flag ${value ? 'rb-flag--on' : 'rb-flag--off'}`}>{value ? 'Activo' : 'Pendiente'}</span>
+  </div>
+);
 
 export default function ClientDetailPage() {
   const router = useRouter();
   const { id } = router.query;
-  const [ga4, setGa4] = useState<Ga4Metric[]>([]);
-  const [gsc, setGsc] = useState<GscMetric[]>([]);
-  const [clarity, setClarity] = useState<ClarityMetric[]>([]);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [client, setClient] = useState<Client | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!id) return;
-    const token = localStorage.getItem('token');
-    if (!token) {
-      router.push('/');
-      return;
-    }
-    api.fetchMetrics(token, id as string).then(() => reloadData(token));
-  }, [id, router]);
+    if (!id || typeof id !== 'string') return;
+    setLoading(true);
+    setError(null);
+    fetchClientDetail(id)
+      .then(setClient)
+      .catch((err) => setError(err instanceof Error ? err.message : 'Error inesperado'))
+      .finally(() => setLoading(false));
+  }, [id]);
 
-  const reloadData = async (token: string) => {
-    const [ga4Metrics, gscMetrics, clarityMetrics, alertList] = await Promise.all([
-      api.listGa4(token, id as string),
-      api.listGsc(token, id as string),
-      api.listClarity(token, id as string),
-      api.listAlerts(token, id as string),
-    ]);
-    setGa4(ga4Metrics);
-    setGsc(gscMetrics);
-    setClarity(clarityMetrics);
-    setAlerts(alertList);
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    router.push('/');
-  };
+  const alertConfig = client?.alertConfig ?? [];
 
   return (
-    <main>
-      <Nav onLogout={logout} />
-      <h2>Dashboard de cliente</h2>
+    <Layout
+      title={client ? `${client.hotelName} · Detalle` : 'Detalle de cliente'}
+      description="Detalle de flags técnicos y configuración de alertas GA4."
+    >
+      <SectionIntro
+        eyebrow="Detalle de cliente"
+        title={client?.hotelName ?? 'Cargando...'}
+        subtitle="Estado de integraciones clave (Clarity, CoMo, SEO, Analytics) y configuración de alertas GA4."
+        rightSlot={client ? <span className="rb-badge">{client.category}</span> : null}
+      />
 
-      <div className="card">
-        <h3>GA4 - Sesiones</h3>
-        <ResponsiveContainer width="100%" height={260}>
-          <LineChart data={ga4}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="capturedAt" hide />
-            <YAxis />
-            <Tooltip />
-            <Line type="monotone" dataKey="sessions" stroke="#0b5ed7" />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      <section className="rb-section">
+        {error ? (
+          <div className="rb-alerts rb-alerts--empty">{error}</div>
+        ) : loading ? (
+          <div className="skeleton skeleton--table" />
+        ) : client ? (
+          <div className="rb-grid rb-grid--two">
+            <div className="rb-card rb-card--panel">
+              <div className="rb-card__header">
+                <div>
+                  <p className="rb-overline">Ficha</p>
+                  <h3>Datos principales</h3>
+                </div>
+                <span className="rb-dates">{client.webUrl || 'Sin URL'}</span>
+              </div>
+              <div className="rb-list">
+                <div className="rb-flag-row">
+                  <span>Web</span>
+                  {client.webUrl ? (
+                    <a className="rb-link" href={client.webUrl} target="_blank" rel="noreferrer">
+                      Visitar
+                    </a>
+                  ) : (
+                    '—'
+                  )}
+                </div>
+                <FlagRow label="Clarity" value={client.hasClarity} />
+                <FlagRow label="CoMoV2" value={client.hasCoMoV2} />
+                <FlagRow label="Checklist SEO" value={client.hasSeoChecklist} />
+                <FlagRow label="Revisión Analytics" value={client.hasAnalyticsReview} />
+                <FlagRow label="Alertas configuradas" value={client.hasAlertsConfigured} />
+              </div>
+            </div>
 
-      <div className="card">
-        <h3>Search Console - Impresiones</h3>
-        <ResponsiveContainer width="100%" height={260}>
-          <LineChart data={gsc}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="capturedAt" hide />
-            <YAxis />
-            <Tooltip />
-            <Line type="monotone" dataKey="impressions" stroke="#28a745" />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-
-      <div className="card">
-        <h3>Clarity</h3>
-        <p>Sesiones: {clarity.reduce((acc, m) => acc + m.sessions, 0)}</p>
-        <ul>
-          {clarity.map((m) => (
-            <li key={m.capturedAt}>{m.heatmapSummary}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="card">
-        <h3>Alertas</h3>
-        {alerts.length === 0 && <p>No hay alertas activas.</p>}
-        <ul>
-          {alerts.map((alert) => (
-            <li key={alert.id}>
-              <strong>{alert.type}</strong> - {alert.message} ({new Date(alert.detectedAt).toLocaleString()})
-            </li>
-          ))}
-        </ul>
-      </div>
-    </main>
+            <div className="rb-card rb-card--panel">
+              <div className="rb-card__header">
+                <div>
+                  <p className="rb-overline">Alertas GA4</p>
+                  <h3>Configuración</h3>
+                </div>
+                <span className="rb-dates">{alertConfig.length} definidas</span>
+              </div>
+              {alertConfig.length === 0 ? (
+                <div className="rb-alerts rb-alerts--empty">Sin alertas configuradas para este cliente.</div>
+              ) : (
+                <ul className="rb-list">
+                  {alertConfig.map((cfg) => (
+                    <li key={cfg.id}>
+                      <strong>{cfg.alertType}</strong>
+                      <span className="rb-flag rb-flag--on">{cfg.frequency}</span>
+                      <div className="rb-meta">
+                        Enviar a: {cfg.recipientEmail || '—'} · {cfg.alertEnabled ? 'Activa' : 'Inactiva'}
+                        {cfg.comments ? ` · ${cfg.comments}` : ''}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </section>
+    </Layout>
   );
 }

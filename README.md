@@ -1,6 +1,6 @@
 # Paraty Tech · Dashboard Analítico Premium (Next.js)
 
-Experiencia visual estilo Ray-Ban para monitorear métricas hoteleras mock. Proyecto 100% Next.js (frontend + API routes) con datos simulados multi-hotel, alertas y modo demo reseedable.
+Experiencia visual para monitorear métricas hoteleras mock. Proyecto 100% Next.js (frontend + API routes) con datos simulados multi-hotel, alertas y modo demo reseedable.
 
 ## Requisitos
 - Node.js 18+
